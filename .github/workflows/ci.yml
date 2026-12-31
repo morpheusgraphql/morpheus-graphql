@@ -32,6 +32,14 @@ jobs:
       - name: Sync environment
         run: hwm sync ${{ matrix.env }}
 
+      # hashtables < 1.4.2 declares `void f();`, which C23 (default in GCC 15) rejects.
+      # The old snapshots cannot use a newer hashtables.
+      - name: Compile C code as C17
+        if: matrix.env == 'legacy' || matrix.env == 'maintenance'
+        run: |
+          mkdir -p ~/.stack
+          printf 'ghc-options:\n  "$everything": -optc-std=gnu17\n' >> ~/.stack/config.yaml
+
       - name: Install dependencies
         run: stack build --fast --skip-ghc-check --no-terminal --test --only-dependencies
 
